@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#185FA5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pluviómetro">
+<title>Pluviómetro Kacho</title>
+<link rel="manifest" id="mf">
+<link rel="apple-touch-icon" id="ai">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bl:#185FA5;--bdk:#0C447C;--blt:#E6F1FB;--gr:#3B6D11;--glt:#EAF3DE;--am:#854F0B;--alt:#FAEEDA;--rd:#A32D2D;--rlt:#FCEBEB;--tl:#0F6E56;--tlt:#E1F5EE;--pu:#534AB7;--plt:#EEEDFE;--bg:#F5F7FA;--sf:#fff;--br:#E2E6EA;--t1:#1A1A1A;--t2:#6B7280;--t3:#9CA3AF}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t1);overscroll-behavior:none}
+.app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto}
+.sb{background:var(--bl);padding:12px 16px 10px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.sb h1{color:#fff;font-size:16px;font-weight:600}
+.sb .r{display:flex;align-items:center;gap:8px}
+.sb .clk{color:rgba(255,255,255,.88);font-size:13px;font-weight:600;min-width:36px}
+.sb .badge{background:rgba(255,255,255,.22);color:#fff;font-size:10px;padding:3px 9px;border-radius:99px}
+.scr{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.pg{display:none;flex:1;flex-direction:column;overflow:hidden}
+.pg.on{display:flex}
+.sc{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mc{background:var(--sf);border-radius:12px;padding:12px;border:1px solid var(--br)}
+.mc.h1{background:var(--bl);border-color:var(--bl)}
+.mc.h2{background:var(--tl);border-color:var(--tl)}
+.mc .lb{font-size:10px;color:var(--t2);margin-bottom:3px;font-weight:500}
+.mc.h1 .lb,.mc.h2 .lb{color:rgba(255,255,255,.75)}
+.mc .vl{font-size:20px;font-weight:700;color:var(--t1)}
+.mc.h1 .vl,.mc.h2 .vl{color:#fff}
+.mc .un{font-size:10px;color:var(--t3)}
+.mc.h1 .un,.mc.h2 .un{color:rgba(255,255,255,.6)}
+.mc .sl{font-size:9px;color:var(--t3);margin-top:2px}
+.mc.h1 .sl,.mc.h2 .sl{color:rgba(255,255,255,.5)}
+.cd{background:var(--sf);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid var(--br)}
+.ct{font-size:12px;font-weight:600;color:var(--t1);margin-bottom:8px}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.li{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--t2)}
+.ls{width:7px;height:7px;border-radius:2px}
+.cw2{width:100%;overflow:hidden}
+.rc{background:var(--sf);border-radius:12px;border:1px solid var(--br);padding:10px 12px;margin-bottom:7px;display:flex;align-items:center;gap:9px}
+.rd_{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rb{flex:1;min-width:0}
+.rn{font-size:12px;font-weight:600;color:var(--t1)}
+.rs{font-size:10px;color:var(--t2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.rm{font-size:15px;font-weight:700}
+.ru{font-size:9px;color:var(--t3);font-weight:400}
+.bd{background:none;border:none;cursor:pointer;padding:4px;color:var(--t3)}
+.bg_{display:inline-flex;padding:1px 5px;border-radius:99px;font-size:9px;font-weight:600;margin-left:3px}
+.bgl{background:var(--glt);color:var(--gr)}.bgm{background:var(--blt);color:var(--bdk)}.bgf{background:var(--alt);color:var(--am)}.bgt{background:var(--rlt);color:var(--rd)}.bgh{background:var(--tlt);color:var(--tl)}
+.fc{background:var(--sf);border-radius:12px;border:1px solid var(--br);padding:14px;margin-bottom:10px}
+.fd{margin-bottom:10px}
+.fd label{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:4px}
+.fd input,.fd select,.fd textarea{width:100%;padding:9px 11px;border:1.5px solid var(--br);border-radius:10px;font-size:14px;color:var(--t1);background:var(--bg);outline:none;-webkit-appearance:none;font-family:inherit}
+.fd input:focus,.fd select:focus,.fd textarea:focus{border-color:var(--bl)}
+.fd textarea{height:60px;resize:none}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.io{padding:9px 6px;border-radius:10px;border:1.5px solid var(--br);text-align:center;cursor:pointer;font-size:11px;font-weight:600;color:var(--t2);background:var(--bg)}
+.io sub{font-size:9px;font-weight:400;display:block;margin-top:1px}
+.io.al{border-color:var(--gr);background:var(--glt);color:var(--gr)}
+.io.am{border-color:var(--bl);background:var(--blt);color:var(--bdk)}
+.io.af{border-color:var(--am);background:var(--alt);color:var(--am)}
+.io.at{border-color:var(--rd);background:var(--rlt);color:var(--rd)}
+.io.ah1{border-color:var(--tl);background:var(--tlt);color:var(--tl)}
+.io.ah2{border-color:var(--bl);background:var(--blt);color:var(--bdk)}
+.io.ah3{border-color:var(--am);background:var(--alt);color:var(--am)}
+.io.ah4{border-color:var(--rd);background:var(--rlt);color:var(--rd)}
+.bs{width:100%;background:var(--bl);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:600;cursor:pointer;margin-top:2px}
+.bs.tl{background:var(--tl)}
+.bs:active{opacity:.85}
+.tt{display:flex;background:var(--bg);border-radius:12px;border:1px solid var(--br);overflow:hidden;margin-bottom:12px}
+.tb{flex:1;padding:10px 6px;border:none;background:none;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.tb.on{background:var(--bl);color:#fff}
+.tb.on.tl{background:var(--tl)}
+.fr{display:flex;gap:7px;margin-bottom:10px}
+.fr select{flex:1;padding:8px 9px;border:1.5px solid var(--br);border-radius:10px;font-size:11px;color:var(--t2);background:var(--sf);-webkit-appearance:none}
+.mc_{background:var(--sf);border-radius:12px;border:1px solid var(--br);margin-bottom:10px;overflow:hidden}
+.mh{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.mn{font-size:13px;font-weight:600;color:var(--t1)}
+.ms{font-size:10px;color:var(--t2);margin-top:1px}
+.mt{font-size:14px;font-weight:700;color:var(--bl)}
+.mg_{color:var(--t3);font-size:12px;margin-left:8px;display:inline-block;transition:transform .2s}
+.mb{border-top:1px solid var(--br);padding:8px 12px;display:none}
+.mb.on{display:block}
+.cr{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.cl{font-size:10px;color:var(--t2);width:42px;flex-shrink:0}
+.cw{flex:1;background:var(--bg);border-radius:4px;height:16px;overflow:hidden}
+.cb{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:5px;font-size:9px;font-weight:600;color:#fff;min-width:4px}
+.cv{font-size:10px;color:var(--t2);width:38px;text-align:right;flex-shrink:0}
+.is{margin-bottom:14px}
+.it{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.ib{width:100%;background:var(--sf);border:1px solid var(--br);border-radius:12px;padding:12px 14px;margin-bottom:7px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left}
+.ib:active{background:var(--bg)}
+.ii{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.in_{font-size:13px;font-weight:600;color:var(--t1)}
+.id_{font-size:10px;color:var(--t2);margin-top:1px}
+.ia{color:var(--t3);font-size:16px;margin-left:auto}
+.iz{border:2px dashed var(--br);border-radius:12px;padding:20px;text-align:center;margin-bottom:10px;cursor:pointer}
+.iz p{font-size:12px;color:var(--t2);margin-top:6px;line-height:1.5}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.s2{font-size:10px;color:var(--t2)}
+.sv{font-size:20px;font-weight:700}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;font-size:12px;padding:8px 16px;border-radius:99px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.nav{display:flex;background:var(--sf);border-top:1px solid var(--br);padding-bottom:env(safe-area-inset-bottom,0);flex-shrink:0}
+.nb{flex:1;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:none;color:var(--t3)}
+.nb.on{color:var(--bl)}
+.nb svg{width:20px;height:20px}
+.nb span{font-size:9px;font-weight:500}
+.sl2{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.empty{text-align:center;padding:30px 16px;color:var(--t3);font-size:12px;line-height:1.7}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sb">
+    <h1>&#127783; Pluviómetro</h1>
+    <div class="r"><span class="badge" id="sb-ah">AH -</span><span class="clk" id="clk">--:--</span></div>
+  </div>
+  <div class="scr">
+
+    <div class="pg on" id="pg-inicio"><div class="sc">
+      <div class="mg">
+        <div class="mc h1"><div class="lb">Año hidrologico</div><div class="vl" id="m-ah">0<span class="un"> mm</span></div><div class="sl" id="m-ah-sl">Oct-Sep</div></div>
+        <div class="mc"><div class="lb">Este mes</div><div class="vl" id="m-mes">0<span class="un"> mm</span></div></div>
+        <div class="mc h2"><div class="lb">Heladas este AH</div><div class="vl" id="m-hel">0</div><div class="sl">eventos</div></div>
+        <div class="mc"><div class="lb">Total eventos</div><div class="vl" id="m-cnt">0</div></div>
+      </div>
+      <div class="cd">
+        <div class="ct">Lluvias - anio hidrologico en curso</div>
+        <div class="leg">
+          <span class="li"><span class="ls" style="background:#3B6D11"></span>0-20mm</span>
+          <span class="li"><span class="ls" style="background:#185FA5"></span>20-50mm</span>
+          <span class="li"><span class="ls" style="background:#854F0B"></span>50-100mm</span>
+          <span class="li"><span class="ls" style="background:#A32D2D"></span>>100mm</span>
+        </div>
+        <div class="cw2"><svg id="chart-svg" width="100%" height="130" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid meet"></svg></div>
+      </div>
+      <div class="sl2">Ultimos eventos</div>
+      <div id="li-inicio"></div>
+    </div></div>
+
+    <div class="pg" id="pg-registrar"><div class="sc">
+      <div class="tt">
+        <button class="tb on" id="tab-ll" data-tipo="lluvia">
+          <svg width="13" height="13" viewBox="0 0 18 18" fill="currentColor"><path d="M9 2C4 8 4 12 9 17c5-5 5-9 0-15z" opacity=".8"/></svg>
+          Lluvia
+        </button>
+        <button class="tb tl" id="tab-he" data-tipo="helada">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 6-8 6-8-6"/><path d="m20 18-8-6-8 6"/></svg>
+          Helada
+        </button>
+      </div>
+      <div id="frm-ll"><div class="fc">
+        <div class="ct">Nueva lluvia</div>
+        <div class="fd"><label>Fecha</label><input type="date" id="f-fecha"></div>
+        <div class="r2">
+          <div class="fd"><label>Milimetros (mm)</label><input type="number" id="f-mm" placeholder="0.0" min="0" step="0.1" inputmode="decimal"></div>
+          <div class="fd"><label>Duracion (min)</label><input type="number" id="f-dur" placeholder="45" inputmode="numeric"></div>
+        </div>
+        <div class="fd"><label>Intensidad</label>
+          <div class="ig" id="ig-ll">
+            <div class="io al" data-v="leve">Leve<sub>&lt;2 mm/h</sub></div>
+            <div class="io" data-v="moderada">Moderada<sub>2-15 mm/h</sub></div>
+            <div class="io" data-v="fuerte">Fuerte<sub>15-30 mm/h</sub></div>
+            <div class="io" data-v="torrencial">Torrencial<sub>&gt;30 mm/h</sub></div>
+          </div>
+        </div>
+        <div class="fd"><label>Observaciones</label><textarea id="f-obs" placeholder="Granizo, tormenta..."></textarea></div>
+        <button class="bs" id="btn-ll">Guardar lluvia</button>
+      </div></div>
+      <div id="frm-he" style="display:none"><div class="fc">
+        <div class="ct">Nueva helada</div>
+        <div class="fd"><label>Fecha</label><input type="date" id="h-fecha"></div>
+        <div class="r2">
+          <div class="fd"><label>Temp. minima (C)</label><input type="number" id="h-temp" placeholder="-3" step="0.1" inputmode="decimal"></div>
+          <div class="fd"><label>Hora (opcional)</label><input type="time" id="h-hora"></div>
+        </div>
+        <div class="fd"><label>Intensidad</label>
+          <div class="ig" id="ig-he">
+            <div class="io ah1" data-v="leve">Leve<sub>0 a -3C</sub></div>
+            <div class="io" data-v="moderada">Moderada<sub>-3 a -6C</sub></div>
+            <div class="io" data-v="fuerte">Fuerte<sub>-6 a -10C</sub></div>
+            <div class="io" data-v="severa">Severa<sub>&lt;-10C</sub></div>
+          </div>
+        </div>
+        <div class="fd"><label>Observaciones</label><textarea id="h-obs" placeholder="Escarcha, viento..."></textarea></div>
+        <button class="bs tl" id="btn-he">Guardar helada</button>
+      </div></div>
+    </div></div>
+
+    <div class="pg" id="pg-historial"><div class="sc">
+      <div class="fr">
+        <select id="sel-ah"><option value="">Todos los años hidrol.</option></select>
+        <select id="sel-tipo"><option value="">Lluvia + Heladas</option><option value="lluvia">Solo lluvias</option><option value="helada">Solo heladas</option></select>
+      </div>
+      <div class="cd"><div class="ct">Comparación años hidrologicos</div><div id="comp-body"></div></div>
+      <div id="li-hist"></div>
+    </div></div>
+
+    <div class="pg" id="pg-datos"><div class="sc">
+      <div class="is">
+        <div class="it">Exportar</div>
+        <button class="ib" id="btn-csv"><div class="ii" style="background:var(--blt);color:var(--bl)">CSV</div><div><div class="in_">Exportar CSV</div><div class="id_">Excel, Sheets, R, Python</div></div><span class="ia">&#8595;</span></button>
+        <button class="ib" id="btn-json"><div class="ii" style="background:var(--glt);color:var(--gr)">JSON</div><div><div class="in_">Exportar JSON</div><div class="id_">Respaldo re-importable</div></div><span class="ia">&#8595;</span></button>
+        <button class="ib" id="btn-txt"><div class="ii" style="background:var(--alt);color:var(--am)">TXT</div><div><div class="in_">Exportar TXT</div><div class="id_">Resumen por mes y AH</div></div><span class="ia">&#8595;</span></button>
+        <button class="ib" id="btn-pdf"><div class="ii" style="background:var(--plt);color:var(--pu)">PDF</div><div><div class="in_">Exportar PDF</div><div class="id_">HTML para imprimir como PDF</div></div><span class="ia">&#8595;</span></button>
+      </div>
+      <div class="is">
+        <div class="it">Importar</div>
+        <div class="iz" id="imp-zone"><div style="font-size:28px">&#128193;</div><p>Toca para seleccionar archivo<br><strong>JSON o CSV</strong> exportado por esta app</p></div>
+        <input type="file" id="file-imp" accept=".json,.csv,.txt">
+        <div class="fr"><select id="imp-mode"><option value="merge">Combinar con datos existentes</option><option value="replace">Reemplazar todos los datos</option></select></div>
+      </div>
+      <div class="is">
+        <div class="it">Estadisticas</div>
+        <div class="cd" style="margin-bottom:0"><div class="sg">
+          <div><div class="s2">Total registros</div><div class="sv" id="st-tot">0</div></div>
+          <div><div class="s2">Lluvias</div><div class="sv" style="color:var(--bl)" id="st-ll">0</div></div>
+          <div><div class="s2">Heladas</div><div class="sv" style="color:var(--tl)" id="st-he">0</div></div>
+          <div><div class="s2">Anos hidrol.</div><div class="sv" id="st-ah">0</div></div>
+        </div></div>
+      </div>
+    </div></div>
+
+  </div>
+  <nav class="nav">
+    <button class="nb on" data-pg="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12L12 3l9 9"/><path d="M9 21V12h6v9"/></svg><span>Inicio</span></button>
+    <button class="nb" data-pg="registrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Registrar</span></button>
+    <button class="nb" data-pg="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Historial</span></button>
+    <button class="nb" data-pg="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0018 9h-1.26A8 8 0 103 16.29"/></svg><span>Datos</span></button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+
+window.addEventListener('error', function(e){
+  console.error('Error detectado:', e.message);
+});
+
+
+var I192='iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAEyUlEQVR4nO3WQYrYWBAEUR/Dt5vTzTk9eGcGY9rdkl7VVyTEPvmVgfTt+z//fot4K7xAhIQXiJDwAhESXiBCwgtESHiBCAkvECHhBSIkvECEhBeIkPACERJeIELCC0RIeIEICS8QIeEFIiS8QISEF4iQ8AIREl4gQsILREh4gQgJLxAh4QUiJLxAhIQXiJDwAhESXiBCwgtESHiBCAkvECHhBSIkvECEhBeIkPACERJeIELCC0RIeIEICS8QIeEFIiS8QISEF4iQ8AIREl4gQsILREh4gQgJLxAh4QXewo9PRHd+A7zAiXxm7Elh4AVO4M7BJ8S98AKbkcP/f/RbbIUX2IYe+kei32gTvMAW9Kg/E/1mG+AFpqNHfEX0G06GF5iMHu6V0W85FV5gInqsd0a/7TR4gWnogT4R/caT4AUmoYf5ZPRbT4EXmIAeo4x+ew0voNEDnBB9gwRo/Dz6FgnQ+Hn0TRKg8fPo2yRA4+fRN0qAxs+jb5UACUCjb5UAjZ9H3ywBGj+Pvl0CNH4efcMESAAafcMEaPw8+pYJ0Ph59E0TIAFo9E0ToPHz6NsmQALQ6NsmQOPn0TdOgASg0TdOgASg0TdOgMbPo2+dAAlAo2+dAI2fR988ARKARt88ARKARt88ARKARt88ARo/j759AiQAjb59AiQAjb59AiQAjb59AiQAjb796wXQAyi7JeAFEmB/9AYSoNDoDSRAodEbSIBCozeQAIVGb4AKoB+/FP4F0A9Q3hv+BUiCojLiFygJishVm02AsjIjBUiC8kSu3OvlAiRBuTNXb/UWAZKg3JE7dnqbAElQrsxdG71VgCQoV+TOfd4uQBKUr+TubT4iQBKUz+SJXT4mQBKUv8lTm3xUgCQoH8mTe0yAMi5HC5AE5U95eotEgCQov4vYIRMgCcqvURukAiRB+Rm5Py5AErw7ent8/Enw3ujNjRIgCd4VvbWRAiTBO6I3NlqAJDg7elsJUGj0tlYIkARnRm9qlQBJcFb0llYKkARnRG9otQBJsDt6O0cIkAQ7ozdzlABJsCt6K0cKkAQ7ojdytABJMDt6G68QIAlmRm8iAQqN3sSrBEiCWdFbeKUASTAjegOvFiAJbPTtEyAJWPTNEyAJWPStEyAJWPSNEyAJWPRtEyAJWPRNEyAJWPQtEyABaPQtEyAJWPQNEyAJWPTtEiAJWPTNEiAJWPStEiAJWPSNEiAJWPRtEiAJWPRNEiAJWPQtEiAJWPQNEiABaPQNEiAJWPTba3iBKeghiug3nwAvMAk9yCej33oKvMA09DCfiH7jSfACE9EDvTP6bafBC0xFD/WO6DedCC8wGT3YK6Pfciq8wHT0cK+IfsPJ8AIb0AP+SvTbTYcX2IAe8Vei3246vMAW9JA/E/1mG+AFNqEH/TfRb7UFXmAbetgfiX6jTfACG9ED/1P022yDF9iKHvrvot9kI7zAZvTgf41+i63wAtvRw/8Z/Qab4QVOoPHvhRc4hca/E17gFBJgJ7zASTT+ffACp9H4d8ELnEjj3wMvcCqNfwe8wMk0/vnwAqfT+GfDC0RIeIEICS8QIeEFIiS8QISEF4iQ8AIREl4gQsILREh4gQgJLxAh4QUiJLxAhIQXiJDwAhGS/wCLFOxYGE05PgAAAABJRU5ErkJggg==';
+var I512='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';
+try{
+  var mf={name:'Pluviómetro',short_name:'Lluvia',start_url:'.',display:'standalone',background_color:'#185FA5',theme_color:'#185FA5',orientation:'portrait',icons:[{src:I192,sizes:'192x192',type:'image/png'},{src:I512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+  document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/json'}));
+  document.getElementById('ai').href=I192;
+}catch(e){}
+
+var SEED=[{"id": "20250125a", "fecha": "2025-01-25", "mm": 59, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250129a", "fecha": "2025-01-29", "mm": 35, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250213a", "fecha": "2025-02-13", "mm": 58, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250218a", "fecha": "2025-02-18", "mm": 10, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250309a", "fecha": "2025-03-09", "mm": 5, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250317a", "fecha": "2025-03-17", "mm": 5, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250322a", "fecha": "2025-03-22", "mm": 60, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250323a", "fecha": "2025-03-23", "mm": 7, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250325a", "fecha": "2025-03-25", "mm": 55, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250327a", "fecha": "2025-03-27", "mm": 20, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250329a", "fecha": "2025-03-29", "mm": 10, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250407a", "fecha": "2025-04-07", "mm": 6, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250419a", "fecha": "2025-04-19", "mm": 9, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250502a", "fecha": "2025-05-02", "mm": 60, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250505a", "fecha": "2025-05-05", "mm": 5, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250506a", "fecha": "2025-05-06", "mm": 45, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250507a", "fecha": "2025-05-07", "mm": 12, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250509a", "fecha": "2025-05-09", "mm": 65, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250518a", "fecha": "2025-05-18", "mm": 36, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250523a", "fecha": "2025-05-23", "mm": 65, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250527a", "fecha": "2025-05-27", "mm": 15, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250614a", "fecha": "2025-06-14", "mm": 12, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250618a", "fecha": "2025-06-18", "mm": 52, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250619a", "fecha": "2025-06-19", "mm": 20, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250622a", "fecha": "2025-06-22", "mm": 5, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250723a", "fecha": "2025-07-23", "mm": 22, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250727a", "fecha": "2025-07-27", "mm": 25, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250819a", "fecha": "2025-08-19", "mm": 50, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250823a", "fecha": "2025-08-23", "mm": 8, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250904a", "fecha": "2025-09-04", "mm": 10, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250908a", "fecha": "2025-09-08", "mm": 75, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20250915a", "fecha": "2025-09-15", "mm": 14, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250918a", "fecha": "2025-09-18", "mm": 4, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20250927a", "fecha": "2025-09-27", "mm": 15, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20250929a", "fecha": "2025-09-29", "mm": 85, "dur": null, "int": "torrencial", "obs": "", "tipo": "lluvia"}, {"id": "20251006a", "fecha": "2025-10-06", "mm": 8, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20251012a", "fecha": "2025-10-12", "mm": 15, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251017a", "fecha": "2025-10-17", "mm": 80, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20251023a", "fecha": "2025-10-23", "mm": 6, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20251025a", "fecha": "2025-10-25", "mm": 15, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251028a", "fecha": "2025-10-28", "mm": 30, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251101a", "fecha": "2025-11-01", "mm": 5, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20251102a", "fecha": "2025-11-02", "mm": 9, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20251112a", "fecha": "2025-11-12", "mm": 45, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251116a", "fecha": "2025-11-16", "mm": 18, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251208a", "fecha": "2025-12-08", "mm": 50, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20251212a", "fecha": "2025-12-12", "mm": 25, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251221a", "fecha": "2025-12-21", "mm": 20, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251222a", "fecha": "2025-12-22", "mm": 54, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20251225a", "fecha": "2025-12-25", "mm": 115, "dur": null, "int": "torrencial", "obs": "", "tipo": "lluvia"}, {"id": "20251226a", "fecha": "2025-12-26", "mm": 10, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20251228a", "fecha": "2025-12-28", "mm": 8, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20251229a", "fecha": "2025-12-29", "mm": 14, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260109a", "fecha": "2026-01-09", "mm": 74, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20260110a", "fecha": "2026-01-10", "mm": 34, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260116a", "fecha": "2026-01-16", "mm": 53, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20260128a", "fecha": "2026-01-28", "mm": 24, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260210a", "fecha": "2026-02-10", "mm": 10, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260213a", "fecha": "2026-02-13", "mm": 20, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260220a", "fecha": "2026-02-20", "mm": 28, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260316a", "fecha": "2026-03-16", "mm": 15, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260318a", "fecha": "2026-03-18", "mm": 10, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260322a", "fecha": "2026-03-22", "mm": 16, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260407a", "fecha": "2026-04-07", "mm": 68, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20260412a", "fecha": "2026-04-12", "mm": 31, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260415a", "fecha": "2026-04-15", "mm": 90, "dur": null, "int": "torrencial", "obs": "", "tipo": "lluvia"}, {"id": "20260420a", "fecha": "2026-04-20", "mm": 65, "dur": null, "int": "fuerte", "obs": "", "tipo": "lluvia"}, {"id": "20260423a", "fecha": "2026-04-23", "mm": 5, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20260424a", "fecha": "2026-04-24", "mm": 14, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260425a", "fecha": "2026-04-25", "mm": 8, "dur": null, "int": "leve", "obs": "", "tipo": "lluvia"}, {"id": "20260426a", "fecha": "2026-04-26", "mm": 10, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}, {"id": "20260502a", "fecha": "2026-05-02", "mm": 15, "dur": null, "int": "moderada", "obs": "", "tipo": "lluvia"}];
+var records=[];
+try{records=JSON.parse(localStorage.getItem('pluv_v4')||'null')||[];}catch(e){}
+if(!records.length){records=SEED.map(function(r){return Object.assign({},r,{tipo:r.tipo||'lluvia'});});save();}
+
+var intLL='leve',intHE='leve';
+
+function save(){try{localStorage.setItem('pluv_v4',JSON.stringify(records));}catch(e){}}
+function q(id){return document.getElementById(id);}
+function fmtD(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function ahOf(f){var d=new Date(f+'T12:00:00'),mo=d.getMonth()+1;return mo>=10?d.getFullYear():d.getFullYear()-1;}
+function curAH(){var n=new Date();return n.getMonth()>=9?n.getFullYear():n.getFullYear()-1;}
+function ahLbl(y){return y+'/'+String(y+1).slice(2);}
+function iCol(v){return ({leve:'#3B6D11',moderada:'#185FA5',fuerte:'#854F0B',torrencial:'#A32D2D',severa:'#501313'})[v]||'#185FA5';}
+function iBg(v){return ({leve:'#EAF3DE',moderada:'#E6F1FB',fuerte:'#FAEEDA',torrencial:'#FCEBEB',severa:'#FCEBEB'})[v]||'#E6F1FB';}
+function iLbl(v){return ({leve:'Leve',moderada:'Moderada',fuerte:'Fuerte',torrencial:'Torrencial',severa:'Severa'})[v]||v;}
+function iBdg(r){if(r.tipo==='helada')return 'bgh';return ({leve:'bgl',moderada:'bgm',fuerte:'bgf',torrencial:'bgt',severa:'bgt'})[r.int]||'bgm';}
+
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function toast(msg){var t=q('toast');t.textContent=msg;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2500);}
+
+function clk(){var d=new Date();q('clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+clk();setInterval(clk,10000);
+
+/* NAV */
+var navEl=document.querySelector('.nav'); if(navEl) navEl.addEventListener('click',function(e){
+  var btn=e.target.closest('[data-pg]');
+  if(!btn)return;
+  goPage(btn.dataset.pg);
+});
+
+function goPage(p){
+  document.querySelectorAll('.pg').forEach(function(el){el.classList.remove('on');});
+  document.querySelectorAll('.nb').forEach(function(el){el.classList.remove('on');});
+  var pg=q('pg-'+p);if(pg)pg.classList.add('on');
+  var nb=document.querySelector('.nb[data-pg="'+p+'"]');if(nb)nb.classList.add('on');
+  if(p==='historial')renderHist();
+  if(p==='datos')updateStats();
+}
+
+/* TIPO TABS */
+document.querySelector('.tt').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-tipo]');if(!btn)return;
+  var t=btn.dataset.tipo;
+  q('frm-ll').style.display=t==='lluvia'?'':'none';
+  q('frm-he').style.display=t==='helada'?'':'none';
+  q('tab-ll').classList.toggle('on',t==='lluvia');
+  q('tab-he').classList.toggle('on',t==='helada');
+});
+
+/* INTENSITY */
+var mapLL={leve:'al',moderada:'am',fuerte:'af',torrencial:'at'};
+var mapHE={leve:'ah1',moderada:'ah2',fuerte:'ah3',severa:'ah4'};
+q('ig-ll').addEventListener('click',function(e){
+  var o=e.target.closest('[data-v]');if(!o)return;
+  q('ig-ll').querySelectorAll('.io').forEach(function(el){el.className='io';});
+  intLL=o.dataset.v;o.classList.add(mapLL[intLL]||'am');
+});
+q('ig-he').addEventListener('click',function(e){
+  var o=e.target.closest('[data-v]');if(!o)return;
+  q('ig-he').querySelectorAll('.io').forEach(function(el){el.className='io';});
+  intHE=o.dataset.v;o.classList.add(mapHE[intHE]||'ah1');
+});
+
+/* DATES */
+var today=new Date().toISOString().split('T')[0];
+q('f-fecha').value=today;q('h-fecha').value=today;
+
+/* SAVE */
+q('btn-ll').addEventListener('click',function(){
+  var fecha=q('f-fecha').value,mm=parseFloat(q('f-mm').value),dur=parseInt(q('f-dur').value)||null,obs=q('f-obs').value.trim();
+  if(!fecha||isNaN(mm)||mm<0){alert('Ingresa fecha y milímetros válidos.');return;}
+  records.push({id:Date.now().toString(),fecha:fecha,mm:mm,dur:dur,int:intLL,obs:obs,tipo:'lluvia'});
+  save();q('f-mm').value='';q('f-dur').value='';q('f-obs').value='';
+  refresh();goPage('inicio');toast('Lluvia guardada');
+});
+
+q('btn-he').addEventListener('click',function(){
+  var fecha=q('h-fecha').value,temp=parseFloat(q('h-temp').value),hora=q('h-hora').value||null,obs=q('h-obs').value.trim();
+  if(!fecha){alert('Ingresa la fecha.');return;}
+  records.push({id:Date.now().toString(),fecha:fecha,temp:isNaN(temp)?null:temp,hora:hora,int:intHE,obs:obs,tipo:'helada',mm:0});
+  save();q('h-temp').value='';q('h-hora').value='';q('h-obs').value='';
+  refresh();goPage('inicio');toast('Helada guardada');
+});
+
+/* DELETE */
+function delRec(id){
+  if(!confirm('Eliminar este registro?'))return;
+  records=records.filter(function(r){return r.id!==id;});
+  save();refresh();renderHist();
+}
+
+/* RECORD HTML */
+function recHTML(r){
+  var isH=r.tipo==='helada';
+  var col=isH?'#0F6E56':iCol(r.int);
+  var bg=isH?'#E1F5EE':iBg(r.int);
+  var icon=isH
+    ?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2.5"><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 6-8 6-8-6"/><path d="m20 18-8-6-8 6"/></svg>'
+    :'<svg width="13" height="13" viewBox="0 0 18 18" fill="'+iCol(r.int)+'"><path d="M9 2C4 8 4 12 9 17c5-5 5-9 0-15z" opacity=".85"/></svg>';
+  var val=isH?((r.temp!=null?r.temp:'?')+'<span class="ru">C</span>'):(r.mm.toFixed(1)+'<span class="ru">mm</span>');
+  return '<div class="rc"><div class="rd_" style="background:'+bg+'">'+icon+'</div>'
+    +'<div class="rb"><div class="rn">'+fmtD(r.fecha)+'<span class="bg_ '+iBdg(r)+'">'+iLbl(r.int)+'</span></div>'
+    +'<div class="rs">'+(r.obs||'Sin notas')+'</div></div>'
+    +'<div class="rr"><span class="rm" style="color:'+col+'">'+val+'</span>'
+    +'<button class="bd" data-id="'+r.id+'">'
+    +'<svg width="13" height="13" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8" fill="none"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg>'
+    +'</button></div></div>';
+}
+
+function bindDel(el){
+  el.querySelectorAll('.bd').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.stopPropagation();delRec(btn.dataset.id);});
+  });
+}
+
+/* SVG CHART */
+function drawChart(){
+  var ah=curAH();
+  var mos=['10','11','12','01','02','03','04','05','06','07','08','09'];
+  var lbls=['Oct','Nov','Dic','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep'];
+  var data=mos.map(function(mo){
+    var yr=parseInt(mo)>=10?ah:ah+1;
+    var key=yr+'-'+mo;
+    return records.filter(function(r){return r.fecha.substring(0,7)===key&&r.tipo==='lluvia';}).reduce(function(s,r){return s+r.mm;},0);
+  });
+  var maxV=Math.max.apply(null,data.concat([1]));
+  var W=360,H=130,pL=28,pB=18,pT=4;
+  var colW=(W-pL)/12;
+  var bw=Math.max(colW-3,4);
+  var svg='';
+  for(var g=0;g<=4;g++){
+    var gy=pT+(H-pT-pB)*g/4;
+    svg+='<line x1="'+pL+'" y1="'+gy.toFixed(0)+'" x2="'+W+'" y2="'+gy.toFixed(0)+'" stroke="#E2E6EA" stroke-width="0.5"/>';
+    svg+='<text x="'+(pL-3)+'" y="'+(gy+3).toFixed(0)+'" text-anchor="end" font-size="7" fill="#9CA3AF">'+Math.round(maxV*(1-g/4))+'</text>';
+  }
+  data.forEach(function(v,i){
+    var bx=pL+i*colW+1;
+    var bh=(H-pT-pB)*(v/maxV);
+    var by=H-pB-bh;
+    var c=v>100?'#A32D2D':v>50?'#854F0B':v>20?'#185FA5':'#3B6D11';
+    if(v>0)svg+='<rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+c+'" rx="2"/>';
+    svg+='<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(H-pB+12).toFixed(0)+'" text-anchor="middle" font-size="8" fill="#6B7280">'+lbls[i]+'</text>';
+  });
+  q('chart-svg').innerHTML=svg;
+}
+
+/* METRICS */
+function updateMetrics(){
+  var ah=curAH();
+  var ahTot=records.filter(function(r){return ahOf(r.fecha)===ah&&r.tipo==='lluvia';}).reduce(function(s,r){return s+r.mm;},0);
+  var nm=new Date().toISOString().substring(0,7);
+  var mes=records.filter(function(r){return r.fecha.substring(0,7)===nm&&r.tipo==='lluvia';}).reduce(function(s,r){return s+r.mm;},0);
+  var hel=records.filter(function(r){return r.tipo==='helada'&&ahOf(r.fecha)===ah;}).length;
+  q('m-ah').innerHTML=ahTot.toFixed(0)+'<span class="un"> mm</span>';
+  q('m-ah-sl').textContent='AH '+ahLbl(ah)+' Oct-Sep';
+  q('m-mes').innerHTML=mes.toFixed(0)+'<span class="un"> mm</span>';
+  q('m-hel').textContent=hel;
+  q('m-cnt').textContent=records.length;
+  q('sb-ah').textContent='AH '+ahLbl(ah);
+}
+
+/* INICIO */
+function renderInicio(){
+  var last=[].concat(records).sort(function(a,b){return b.fecha.localeCompare(a.fecha);}).slice(0,6);
+  var el=q('li-inicio');
+  el.innerHTML=last.length?last.map(recHTML).join(''):'<div class="empty">Sin registros. Toca Registrar.</div>';
+  bindDel(el);
+}
+
+/* HISTORIAL */
+function updAHFiltro(){
+  var ahs=[];
+  records.forEach(function(r){var y=ahOf(r.fecha);if(ahs.indexOf(y)<0)ahs.push(y);});
+  ahs.sort().reverse();
+  var sel=q('sel-ah'),cur=sel.value;
+  sel.innerHTML='<option value="">Todos los años hidrol.</option>';
+  ahs.forEach(function(y){var o=document.createElement('option');o.value=y;o.textContent='AH '+ahLbl(y);if(String(y)===cur)o.selected=true;sel.appendChild(o);});
+}
+
+function renderHist(){
+  var ahF=q('sel-ah').value,tipoF=q('sel-tipo').value;
+  var f=records.filter(function(r){
+    return(!ahF||ahOf(r.fecha)===parseInt(ahF))&&(!tipoF||r.tipo===tipoF);
+  }).sort(function(a,b){return b.fecha.localeCompare(a.fecha);});
+
+  var ahsLL=[];
+  records.filter(function(r){return r.tipo==='lluvia';}).forEach(function(r){var y=ahOf(r.fecha);if(ahsLL.indexOf(y)<0)ahsLL.push(y);});
+  ahsLL.sort();
+  var tots=ahsLL.map(function(y){
+    return{y:y,t:records.filter(function(r){return ahOf(r.fecha)===y&&r.tipo==='lluvia';}).reduce(function(s,r){return s+r.mm;},0)};
+  });
+  var mx=Math.max.apply(null,tots.map(function(x){return x.t;}).concat([1]));
+  var ah=curAH();
+  q('comp-body').innerHTML=tots.map(function(x){
+    var pct=Math.round(x.t/mx*100);
+    var col=x.y===ah?'#185FA5':'#9CA3AF';
+    return '<div class="cr"><span class="cl">'+ahLbl(x.y)+'</span>'
+      +'<div class="cw"><div class="cb" style="width:'+pct+'%;background:'+col+'">'+( x.t>40?x.t.toFixed(0):'')+'</div></div>'
+      +'<span class="cv">'+x.t.toFixed(0)+' mm</span></div>';
+  }).join('');
+
+  var byM={};
+  f.forEach(function(r){var k=r.fecha.substring(0,7);if(!byM[k])byM[k]=[];byM[k].push(r);});
+  var meses=Object.keys(byM).sort().reverse();
+  var el=q('li-hist');
+  if(!meses.length){el.innerHTML='<div class="empty">Sin registros para este filtro.</div>';return;}
+  el.innerHTML=meses.map(function(mes){
+    var recs=byM[mes];
+    var ll=recs.filter(function(r){return r.tipo==='lluvia';});
+    var hh=recs.filter(function(r){return r.tipo==='helada';});
+    var tot=ll.reduce(function(s,r){return s+r.mm;},0);
+    var p=mes.split('-');
+    var nombre=new Date(parseInt(p[0]),parseInt(p[1])-1,1).toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+    var bid='mb'+mes.replace('-','');
+    var sub=(ll.length?ll.length+' lluvia'+(ll.length!==1?'s':''):'')+(hh.length?(ll.length?' - ':'')+hh.length+' helada'+(hh.length!==1?'s':''):'');
+    return '<div class="mc_">'
+      +'<div class="mh" data-bid="'+bid+'">'
+      +'<div><div class="mn">'+nombre+'</div><div class="ms">'+sub+'</div></div>'
+      +'<div style="display:flex;align-items:center">'+(ll.length?'<span class="mt">'+tot.toFixed(0)+' mm</span>':'')
+      +'<span class="mg_" id="tg'+bid+'">&#9662;</span></div></div>'
+      +'<div class="mb" id="'+bid+'">'+recs.map(recHTML).join('')+'</div>'
+      +'</div>';
+  }).join('');
+  el.querySelectorAll('.mh').forEach(function(hdr){
+    hdr.addEventListener('click',function(){
+      var b=q(hdr.dataset.bid),tg=q('tg'+hdr.dataset.bid);
+      var open=b.classList.toggle('on');
+      tg.style.transform=open?'rotate(180deg)':'';
+    });
+  });
+  bindDel(el);
+}
+q('sel-ah').addEventListener('change',renderHist);
+q('sel-tipo').addEventListener('change',renderHist);
+
+/* STATS */
+function updateStats(){
+  q('st-tot').textContent=records.length;
+  q('st-ll').textContent=records.filter(function(r){return r.tipo==='lluvia';}).length;
+  q('st-he').textContent=records.filter(function(r){return r.tipo==='helada';}).length;
+  var ahs=[];records.forEach(function(r){var y=ahOf(r.fecha);if(ahs.indexOf(y)<0)ahs.push(y);});
+  q('st-ah').textContent=ahs.length;
+}
+
+/* EXPORT CSV - use array join to avoid literal newlines in strings */
+q('btn-csv').addEventListener('click',function(){
+  var SEP='\n';
+  var hdr='id,fecha,tipo,mm,temp_c,duracion_min,intensidad,hora,observaciones,anio_hidrologico';
+  var rows=records.map(function(r){
+    return [r.id,r.fecha,r.tipo||'lluvia',r.mm!=null?r.mm:'',r.temp!=null?r.temp:'',r.dur!=null?r.dur:'',r.int,r.hora||'','"'+(r.obs||'').replace(/"/g,'""')+'"',ahOf(r.fecha)].join(',');
+  });
+  var csv=[hdr].concat(rows).join(SEP);
+  dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),'pluviometro_kacho.csv');
+  toast('CSV exportado');
+});
+
+q('btn-json').addEventListener('click',function(){
+  dl(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),'pluviometro_kacho.json');
+  toast('JSON exportado');
+});
+
+q('btn-txt').addEventListener('click',function(){
+  var SEP='\n';
+  var ah=curAH();
+  var ahs=[];records.forEach(function(r){var y=ahOf(r.fecha);if(ahs.indexOf(y)<0)ahs.push(y);});
+  ahs.sort().reverse();
+  var lines=['PLUVIOMETRO - KACHO','='.repeat(40),'Exportado: '+new Date().toLocaleDateString('es-AR'),''];
+  ahs.forEach(function(y){
+    var ll=records.filter(function(r){return ahOf(r.fecha)===y&&r.tipo==='lluvia';});
+    var hh=records.filter(function(r){return ahOf(r.fecha)===y&&r.tipo==='helada';});
+    lines.push('ANIO HIDROLOGICO '+ahLbl(y)+(y===ah?' (en curso)':''));
+    lines.push('-'.repeat(30));
+    lines.push('Total lluvia: '+ll.reduce(function(s,r){return s+r.mm;},0).toFixed(0)+' mm  |  Heladas: '+hh.length);
+    lines.push('');
+    ['10','11','12','01','02','03','04','05','06','07','08','09'].forEach(function(mo){
+      var yr=parseInt(mo)>=10?y:y+1;
+      var mr=ll.filter(function(r){return r.fecha.startsWith(yr+'-'+mo);});
+      if(!mr.length)return;
+      var mn=new Date(yr,parseInt(mo)-1,1).toLocaleDateString('es-AR',{month:'long'});
+      lines.push('  '+mn.toUpperCase()+': '+mr.reduce(function(s,r){return s+r.mm;},0).toFixed(0)+' mm ('+mr.length+' eventos)');
+      mr.forEach(function(r){lines.push('    '+fmtD(r.fecha)+' - '+r.mm+' mm ('+r.int+')'+(r.obs?' - '+r.obs:''));});
+    });
+    lines.push('');
+  });
+  dl(new Blob([lines.join(SEP)],{type:'text/plain;charset=utf-8'}),'pluviometro_kacho.txt');
+  toast('TXT exportado');
+});
+
+q('btn-pdf').addEventListener('click',function(){
+  var ah=curAH();
+  var ahs=[];records.forEach(function(r){var y=ahOf(r.fecha);if(ahs.indexOf(y)<0)ahs.push(y);});
+  ahs.sort().reverse();
+  var rows_html=[];
+  ahs.forEach(function(y){
+    var ll=records.filter(function(r){return ahOf(r.fecha)===y&&r.tipo==='lluvia';});
+    var hh=records.filter(function(r){return ahOf(r.fecha)===y&&r.tipo==='helada';});
+    rows_html.push('<h2>AH '+ahLbl(y)+(y===ah?' (en curso)':'')+' - '+ll.reduce(function(s,r){return s+r.mm;},0).toFixed(0)+' mm - '+hh.length+' heladas</h2>');
+    rows_html.push('<table border="1" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:12px"><tr><th>Fecha</th><th>Tipo</th><th>Valor</th><th>Intensidad</th><th>Obs.</th></tr>');
+    records.filter(function(r){return ahOf(r.fecha)===y;}).sort(function(a,b){return a.fecha.localeCompare(b.fecha);}).forEach(function(r){
+      rows_html.push('<tr><td>'+fmtD(r.fecha)+'</td><td>'+r.tipo+'</td><td>'+(r.tipo==='helada'?(r.temp!=null?r.temp:'?')+'C':r.mm+' mm')+'</td><td>'+r.int+'</td><td>'+(r.obs||'')+'</td></tr>');
+    });
+    rows_html.push('</table><br>');
+  });
+  var page='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Pluviómetro Kacho</title>'
+    +'<style>body{font-family:sans-serif;padding:20px;max-width:900px;margin:0 auto}h1{color:#185FA5}h2{color:#333;font-size:15px;margin-top:20px}</style></head>'
+    +'<body><h1>Pluviómetro - Kacho</h1><p>Exportado: '+new Date().toLocaleDateString('es-AR')+'</p>'
+    +rows_html.join('')+'</body></html>';
+  dl(new Blob([page],{type:'text/html;charset=utf-8'}),'pluviometro_kacho_reporte.html');
+  toast('HTML listo - abri e imprime como PDF');
+});
+
+/* IMPORT */
+q('imp-zone').addEventListener('click',function(){q('file-imp').click();});
+q('file-imp').addEventListener('change',function(){
+  var file=this.files[0];if(!file)return;
+  var self=this;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var text=e.target.result,mode=q('imp-mode').value,imported=[];
+    try{
+      if(file.name.endsWith('.json')){
+        imported=JSON.parse(text);
+      }else{
+        var lines=text.split('\n').filter(function(l){return l.trim();});
+        var hdr=lines[0].split(',');
+        var ix=function(k){return hdr.indexOf(k);};
+        imported=lines.slice(1).map(function(l){
+          var cols=(l.match(/(".*?"|[^,]+)(?=,|$)/g)||l.split(',')).map(function(v){return (v||'').trim();});
+          var g=function(i){return(cols[i]||'').trim().replace(/^"|"$/g,'');};
+          return{id:g(ix('id'))||String(Date.now()),fecha:g(ix('fecha')),tipo:g(ix('tipo'))||'lluvia',mm:parseFloat(g(ix('mm')))||0,temp:g(ix('temp_c'))?parseFloat(g(ix('temp_c'))):null,dur:g(ix('duracion_min'))?parseInt(g(ix('duracion_min'))):null,int:g(ix('intensidad'))||'moderada',hora:g(ix('hora'))||null,obs:g(ix('observaciones'))||''};
+        }).filter(function(r){return r.fecha;});
+      }
+      if(!imported.length){toast('No se encontraron datos');return;}
+      if(mode==='replace'){records=imported;}
+      else{var ids={};records.forEach(function(r){ids[r.id]=1;});records=records.concat(imported.filter(function(r){return!ids[r.id];}));}
+      
+records = records.filter(function(v,i,a){
+  return a.findIndex(function(t){ return t.id===v.id; })===i;
+});
+records.sort(function(a,b){ return b.fecha.localeCompare(a.fecha); });
+save();refresh();updAHFiltro();updateStats();toast(imported.length+' registros importados');
+
+    }catch(err){toast('Error al leer el archivo');}
+    self.value='';
+  };
+  reader.readAsText(file,'UTF-8');
+});
+
+/* REFRESH + INIT */
+function refresh(){updAHFiltro();updateMetrics();drawChart();renderInicio();}
+refresh();
+
+})();
+</script>
+</body>
+</html>
